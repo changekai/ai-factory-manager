@@ -175,34 +175,6 @@
             justify-content: center;
         }
 
-        .voice-controls {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 15px;
-        }
-
-        .voice-btn {
-            flex: 1;
-            padding: 10px;
-            background: linear-gradient(135deg, #43e97b, #38f9d7);
-            color: white;
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-            font-size: 12px;
-            transition: transform 0.2s;
-        }
-
-        .voice-btn:hover {
-            transform: translateY(-2px);
-        }
-
-        .voice-btn:disabled {
-            background: #bdc3c7;
-            cursor: not-allowed;
-            transform: none;
-        }
-
         /* 對話介面 */
         .chat-container {
             height: 400px;
@@ -374,21 +346,6 @@
             display: block;
         }
 
-        .speaking-indicator {
-            display: none;
-            padding: 10px;
-            font-style: italic;
-            color: #e74c3c;
-            background: rgba(231, 76, 60, 0.1);
-            border-radius: 10px;
-            margin: 10px 0;
-            text-align: center;
-        }
-
-        .speaking-indicator.show {
-            display: block;
-        }
-
         @media (max-width: 1200px) {
             .main-content {
                 grid-template-columns: 1fr;
@@ -405,32 +362,6 @@
             .status-indicators {
                 justify-content: center;
             }
-        }
-
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .panel {
-            animation: fadeInUp 0.6s ease-out;
-        }
-
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-            100% { transform: scale(1); }
-        }
-
-        .speaking .avatar-container {
-            animation: pulse 2s infinite;
-            border-color: #e74c3c;
         }
     </style>
 </head>
@@ -473,21 +404,12 @@
                 </div>
                 
                 <div class="avatar-container" id="avatarContainer">
-                    <img class="avatar-image" id="avatarImage" src="素材/AI廠長照片.png" alt="AI廠長">
-                    <video class="avatar-video" id="avatarVideo" autoplay loop muted></video>
+                    <img class="avatar-image" id="avatarImage" src="/assets/ai-foreman.png" alt="AI廠長">
+                    <video class="avatar-video" id="avatarVideo" muted playsinline></video>
                 </div>
                 
                 <div class="speech-status" id="speechStatus">
                     準備就緒，請開始對話
-                </div>
-                
-                <div class="speaking-indicator" id="speakingIndicator">
-                    🎤 AI廠長正在說話...
-                </div>
-                
-                <div class="voice-controls">
-                    <button class="voice-btn" id="btnEnableVoice">啟用語音回應</button>
-                    <button class="voice-btn" id="btnTestVoice">測試語音</button>
                 </div>
             </div>
 
@@ -580,38 +502,35 @@
     </div>
 
     <script>
-        // 配置
-        const TALKING_IMAGE_API = 'http://localhost:7860'; // ai-talking-image API
-        let voiceEnabled = false;
-        let isGeneratingVoice = false;
-
-        // AI回應模擬
-        const aiResponses = {
-            "生產效率分析": "根據目前數據分析，您的生產線整體效率為94.8%。建議重點關注：產線B的瓶頸工序可透過參數調整提升3.2%效率；機台2號的週期時間略長，建議檢查刀具磨損狀況；建議導入預測性維護系統，可減少15%非計劃停機時間。",
-            
-            "設備預測維護": "智能維護分析結果：產線2號設備軸承溫度異常，建議72小時內進行檢修；主要電機運轉電流增加8%，建議兩週內保養；冷卻系統效率下降5%，建議清潔散熱器。預計可避免2到3天的非計劃停機。",
-            
-            "品質管控建議": "品質提升建議方案：當前良率99.1%，已達優秀水準。建議導入AI視覺檢測系統，可提升檢測精度20%；加強SPC統計製程管制，設定更精準的管制界限；針對缺陷模式建立預警機制。",
-            
-            "成本優化方案": "成本優化分析：能源成本方面，透過負載平衡可節省12%電費；原料成本方面，優化採購時機可降低8%成本；人力成本方面，自動化改善可減少15%人力需求。預估年度可節省成本約500萬元。",
-            
-            "產線2號機器需要保養": "產線2號設備詳細分析：軸承溫度當前68度C，標準範圍60度C以下；振動值0.85毫米每秒，建議值0.6毫米每秒以下。建議保養項目：更換軸承、潤滑系統檢查、皮帶張力調整。預估保養時間4小時。",
-            
-            "調整B產線參數": "B產線參數優化建議：加熱溫度由185度C調整至190度C；週期時間可縮短15秒；冷卻時間優化至45秒。預期效果：產能提升3.2%，品質維持穩定。",
-            
-            "原料庫存優化": "庫存管理建議：原料A當前庫存120公斤，日消耗40公斤。預警：3天後庫存不足。建議訂購時機：明天下單。智能建議：建立自動補貨機制，避免缺料風險。",
-            
-            "品質檢測優化": "AI視覺檢測系統效益：檢測精度提升20%；檢測速度提升300%；缺陷識別可檢測10種以上缺陷類型；投資回收期預估8個月。建議優先導入關鍵工序。"
-        };
-
-        // DOM 元素
+        // --- DOM Elements ---
         const avatarImage = document.getElementById('avatarImage');
         const avatarVideo = document.getElementById('avatarVideo');
         const speechStatus = document.getElementById('speechStatus');
-        const speakingIndicator = document.getElementById('speakingIndicator');
-        const btnEnableVoice = document.getElementById('btnEnableVoice');
-        const btnTestVoice = document.getElementById('btnTestVoice');
+        const chatInput = document.getElementById('chatInput');
+        const messagesContainer = document.getElementById('chatMessages');
+        const typingIndicator = document.getElementById('typingIndicator');
 
+        // --- State ---
+        let isVideoPlaying = false;
+
+        // --- AI Response Simulation ---
+        const aiResponses = {
+            "生產效率分析": "根據目前數據分析，您的生產線整體效率為94.8%。建議重點關注：產線B的瓶頸工序可透過參數調整提升3.2%效率；機台2號的週期時間略長，建議檢查刀具磨損狀況；建議導入預測性維護系統，可減少15%非計劃停機時間。",
+            "設備預測維護": "智能維護分析結果：產線2號設備軸承溫度異常，建議72小時內進行檢修；主要電機運轉電流增加8%，建議兩週內保養；冷卻系統效率下降5%，建議清潔散熱器。預計可避免2到3天的非計劃停機。",
+            "品質管控建議": "品質提升建議方案：當前良率99.1%，已達優秀水準。建議導入AI視覺檢測系統，可提升檢測精度20%；加強SPC統計製程管制，設定更精準的管制界限；針對缺陷模式建立預警機制。",
+            "成本優化方案": "成本優化分析：能源成本方面，透過負載平衡可節省12%電費；原料成本方面，優化採購時機可降低8%成本；人力成本方面，自動化改善可減少15%人力需求。預估年度可節省成本約500萬元。",
+            "產線2號機器需要保養": "產線2號設備詳細分析：軸承溫度當前68度C，標準範圍60度C以下；振動值0.85毫米每秒，建議值0.6毫米每秒以下。建議保養項目：更換軸承、潤滑系統檢查、皮帶張力調整。預估保養時間4小時。",
+            "調整B產線參數": "B產線參數優化建議：加熱溫度由185度C調整至190度C；週期時間可縮短15秒；冷卻時間優化至45秒。預期效果：產能提升3.2%，品質維持穩定。",
+            "原料庫存優化": "庫存管理建議：原料A當前庫存120公斤，日消耗40公斤。預警：3天後庫存不足。建議訂購時機：明天下單。智能建議：建立自動補貨機制，避免缺料風險。",
+            "品質檢測優化": "AI視覺檢測系統效益：檢測精度提升20%；檢測速度提升300%；缺陷識別可檢測10種以上缺陷類型；投資回收期預估8個月。建議優先導入關鍵工序。"
+        };
+
+        function getAIResponse(message) {
+            return aiResponses[message] || 
+                   "感謝您的提問！作為AI智慧廠長，我正在分析相關數據。這個問題涉及多個製程參數的優化，建議我們進一步討論具體的實施方案。您還有其他想了解的製造流程問題嗎？";
+        }
+
+        // --- Chat UI Functions ---
         function handleKeyPress(event) {
             if (event.key === 'Enter') {
                 sendMessage();
@@ -619,191 +538,78 @@
         }
 
         function sendMessage() {
-            const input = document.getElementById('chatInput');
-            const message = input.value.trim();
-            if (message) {
+            const message = chatInput.value.trim();
+            if (message && !isVideoPlaying) {
                 addMessage(message, 'user');
-                input.value = '';
-                
-                showTypingIndicator();
+                chatInput.value = '';
+                typingIndicator.classList.add('show');
                 
                 setTimeout(() => {
-                    hideTypingIndicator();
+                    typingIndicator.classList.remove('show');
                     const response = getAIResponse(message);
                     addMessage(response, 'ai');
-                    
-                    // 如果啟用語音，生成語音回應
-                    if (voiceEnabled) {
-                        generateVoiceResponse(response);
-                    }
-                }, 1500);
+                    playAvatarVideo();
+                }, 1200);
             }
         }
 
         function sendQuickMessage(message) {
+            if (isVideoPlaying) return; // Prevent action while video is playing
             addMessage(message, 'user');
-            
-            showTypingIndicator();
-            
+            typingIndicator.classList.add('show');
+
             setTimeout(() => {
-                hideTypingIndicator();
+                typingIndicator.classList.remove('show');
                 const response = getAIResponse(message);
                 addMessage(response, 'ai');
-                
-                // 如果啟用語音，生成語音回應
-                if (voiceEnabled) {
-                    generateVoiceResponse(response);
-                }
-            }, 1500);
+                playAvatarVideo();
+            }, 1200);
         }
 
         function addMessage(text, sender) {
-            const messagesContainer = document.getElementById('chatMessages');
             const messageDiv = document.createElement('div');
             messageDiv.className = `message ${sender}`;
-            
             const bubbleDiv = document.createElement('div');
             bubbleDiv.className = 'message-bubble';
             bubbleDiv.textContent = text;
-            
             messageDiv.appendChild(bubbleDiv);
             messagesContainer.appendChild(messageDiv);
-            
             messagesContainer.scrollTop = messagesContainer.scrollHeight;
         }
 
-        function getAIResponse(message) {
-            return aiResponses[message] || 
-                   "感謝您的提問！作為AI智慧廠長，我正在分析相關數據。這個問題涉及多個製程參數的優化，建議我們進一步討論具體的實施方案。您還有其他想了解的製造流程問題嗎？";
+        // --- Avatar Video Functions ---
+        function switchToImage() {
+            avatarVideo.pause();
+            avatarVideo.currentTime = 0;
+            avatarVideo.style.display = 'none';
+            avatarImage.style.display = 'block';
+            speechStatus.textContent = '準備就緒，請繼續對話';
+            isVideoPlaying = false;
         }
 
-        function showTypingIndicator() {
-            document.getElementById('typingIndicator').classList.add('show');
-        }
+        function playAvatarVideo() {
+            if (isVideoPlaying) return;
+            isVideoPlaying = true;
+            speechStatus.textContent = 'AI廠長正在回應中...';
 
-        function hideTypingIndicator() {
-            document.getElementById('typingIndicator').classList.remove('show');
-        }
+            avatarImage.style.display = 'none';
+            avatarVideo.style.display = 'block';
+            avatarVideo.src = '/assets/ai-foreman.mp4';
 
-        // 語音相關功能
-        async function generateVoiceResponse(text) {
-            if (isGeneratingVoice) return;
-            
-            isGeneratingVoice = true;
-            speechStatus.textContent = '正在生成語音回應...';
-            
-            try {
-                // 步驟1：生成TTS音檔
-                const ttsResponse = await fetch(`${TALKING_IMAGE_API}/api/tts`, {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({ 
-                        text: text.substring(0, 200), // 限制長度避免太長
-                        rate: 1.0 
-                    })
+            const playPromise = avatarVideo.play();
+            if (playPromise !== undefined) {
+                playPromise.catch(err => {
+                    console.error("影片播放時發生錯誤:", err);
+                    switchToImage(); // If play fails, revert to image
                 });
-                
-                if (!ttsResponse.ok) {
-                    throw new Error('TTS generation failed');
-                }
-                
-                const ttsResult = await ttsResponse.json();
-                
-                // 步驟2：獲取音檔
-                const audioResponse = await fetch(`${TALKING_IMAGE_API}${ttsResult.audio_path}`);
-                const audioBlob = await audioResponse.blob();
-                
-                // 步驟3：生成虛擬人物說話影片
-                speechStatus.textContent = '正在生成虛擬人物影片...';
-                
-                const formData = new FormData();
-                
-                // 取得AI廠長圖片
-                const imageResponse = await fetch('素材/AI廠長照片.png');
-                const imageBlob = await imageResponse.blob();
-                
-                formData.append('image', imageBlob, 'avatar.png');
-                formData.append('audio', new File([audioBlob], 'tts.wav', {type: 'audio/wav'}));
-                
-                const talkResponse = await fetch(`${TALKING_IMAGE_API}/api/talk`, {
-                    method: 'POST',
-                    body: formData
-                });
-                
-                if (!talkResponse.ok) {
-                    throw new Error('Video generation failed');
-                }
-                
-                const talkResult = await talkResponse.json();
-                
-                // 步驟4：播放結果
-                const videoResponse = await fetch(`${TALKING_IMAGE_API}${talkResult.video_path}`);
-                const videoBlob = await videoResponse.blob();
-                const videoUrl = URL.createObjectURL(videoBlob);
-                
-                // 切換到影片模式
-                avatarImage.style.display = 'none';
-                avatarVideo.style.display = 'block';
-                avatarVideo.src = videoUrl;
-                
-                speechStatus.textContent = 'AI廠長正在回應';
-                speakingIndicator.classList.add('show');
-                document.body.classList.add('speaking');
-                
-                // 影片播放完畢後切換回靜態圖片
-                avatarVideo.onended = () => {
-                    avatarVideo.style.display = 'none';
-                    avatarImage.style.display = 'block';
-                    speechStatus.textContent = '準備就緒，請繼續對話';
-                    speakingIndicator.classList.remove('show');
-                    document.body.classList.remove('speaking');
-                    URL.revokeObjectURL(videoUrl);
-                };
-                
-            } catch (error) {
-                console.error('Voice generation error:', error);
-                speechStatus.textContent = '語音生成失敗，請檢查ai-talking-image服務';
-                speakingIndicator.classList.remove('show');
-                document.body.classList.remove('speaking');
             }
-            
-            isGeneratingVoice = false;
         }
 
-        // 語音控制按鈕
-        btnEnableVoice.addEventListener('click', async () => {
-            if (!voiceEnabled) {
-                // 檢查ai-talking-image服務是否可用
-                try {
-                    const response = await fetch(`${TALKING_IMAGE_API}/api/health`);
-                    if (response.ok) {
-                        voiceEnabled = true;
-                        btnEnableVoice.textContent = '停用語音回應';
-                        btnEnableVoice.style.background = 'linear-gradient(135deg, #e74c3c, #c0392b)';
-                        speechStatus.textContent = '語音回應已啟用';
-                    } else {
-                        throw new Error('Service not available');
-                    }
-                } catch (error) {
-                    alert('無法連接到ai-talking-image服務，請確保服務已啟動在 http://localhost:7860');
-                }
-            } else {
-                voiceEnabled = false;
-                btnEnableVoice.textContent = '啟用語音回應';
-                btnEnableVoice.style.background = 'linear-gradient(135deg, #43e97b, #38f9d7)';
-                speechStatus.textContent = '語音回應已停用';
-            }
-        });
+        // --- Event Listeners ---
+        avatarVideo.addEventListener('ended', switchToImage);
+        avatarVideo.addEventListener('error', switchToImage);
 
-        btnTestVoice.addEventListener('click', () => {
-            if (voiceEnabled) {
-                generateVoiceResponse('您好！我是AI智慧廠長，很高興為您服務！');
-            } else {
-                alert('請先啟用語音回應功能');
-            }
-        });
-
-        // 模擬即時數據更新
+        // --- Metrics Update ---
         function updateMetrics() {
             const metrics = {
                 productionRate: document.getElementById('productionRate'),
@@ -811,24 +617,15 @@
                 efficiency: document.getElementById('efficiency'),
                 energyUsage: document.getElementById('energyUsage')
             };
-
             setInterval(() => {
-                const productionBase = 87.2;
-                const qualityBase = 99.1;
-                const efficiencyBase = 94.8;
-                const energyBase = 76.3;
-
-                metrics.productionRate.textContent = (productionBase + (Math.random() - 0.5) * 2).toFixed(1) + '%';
-                metrics.qualityRate.textContent = (qualityBase + (Math.random() - 0.5) * 0.2).toFixed(1) + '%';
-                metrics.efficiency.textContent = (efficiencyBase + (Math.random() - 0.5) * 1).toFixed(1) + '%';
-                metrics.energyUsage.textContent = (energyBase + (Math.random() - 0.5) * 3).toFixed(1) + '%';
+                metrics.productionRate.textContent = (87.2 + (Math.random() - 0.5) * 2).toFixed(1) + '%';
+                metrics.qualityRate.textContent = (99.1 + (Math.random() - 0.5) * 0.2).toFixed(1) + '%';
+                metrics.efficiency.textContent = (94.8 + (Math.random() - 0.5) * 1).toFixed(1) + '%';
+                metrics.energyUsage.textContent = (76.3 + (Math.random() - 0.5) * 3).toFixed(1) + '%';
             }, 5000);
         }
 
-        // 初始化
-        document.addEventListener('DOMContentLoaded', function() {
-            updateMetrics();
-        });
+        document.addEventListener('DOMContentLoaded', updateMetrics);
     </script>
 </body>
 </html>

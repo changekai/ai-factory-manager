@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI智慧廠長 - 3D數位分身版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft JhengHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .avatar-small {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .title-section h1 {
+            color: #2c3e50;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .title-section p {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .status-indicators {
+            display: flex;
+            gap: 15px;
+        }
+
+        .status-item {
+            text-align: center;
+            padding: 10px;
+            background: rgba(46, 204, 113, 0.1);
+            border-radius: 10px;
+            border: 2px solid #2ecc71;
+        }
+
+        .status-item.warning {
+            background: rgba(241, 196, 15, 0.1);
+            border-color: #f1c40f;
+        }
+
+        .status-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2ecc71;
+        }
+
+        .status-item.warning .status-value {
+            color: #f39c12;
+        }
+
+        .status-label {
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 400px 1fr 350px;
+            gap: 20px;
+            flex: 1;
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-title {
+            font-size: 20px;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        /* 虛擬人物面板 */
+        .avatar-panel {
+            align-items: stretch; /* Changed from center */
+        }
+
+        #three-canvas-container {
+            flex-grow: 1;
+            min-height: 400px;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 3px solid #ecf0f1;
+            margin-bottom: 20px;
+            position: relative; /* For potential overlays */
+        }
+        
+        #three-canvas-container canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        .speech-status {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            margin-bottom: 15px;
+            text-align: center;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .voice-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .voice-btn {
+            flex: 1;
+            padding: 10px;
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: transform 0.2s;
+        }
+
+        .voice-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .voice-btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* 對話介面 */
+        .chat-container {
+            height: 400px;
+            border: 2px solid #ecf0f1;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            max-width: 80%;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            margin-left: auto;
+        }
+
+        .message-bubble {
+            padding: 12px 18px;
+            border-radius: 18px;
+            word-wrap: break-word;
+        }
+
+        .message.ai .message-bubble {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .message.user .message-bubble {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .chat-input-container {
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #ecf0f1;
+        }
+
+        .chat-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ecf0f1;
+            border-radius: 25px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .chat-input:focus {
+            border-color: #667eea;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px; /* Adjusted from margin-bottom */
+        }
+
+        .action-btn {
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: transform 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .metric-card.blue {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .metric-card.green {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .metric-card.orange {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .metric-value {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .suggestions {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .suggestions h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .suggestion-item {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-left: 4px solid #667eea;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .suggestion-item:hover {
+            background: #e3f2fd;
+            transform: translateX(5px);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 20px;
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 10px;
+            font-style: italic;
+            color: #7f8c8d;
+        }
+
+        .typing-indicator.show {
+            display: block;
+        }
+        
+        canvas { display: block; }
+
+    </style>
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+</head>
+<body>
+    <div class="container">
+        <!-- 頭部區域 -->
+        <div class="header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="avatar-small">3D</div>
+                    <div class="title-section">
+                        <h1>AI智慧廠長系統 (3D數位分身版)</h1>
+                        <p>Manufacturing World Osaka 2025 | Taiwan Pavilion</p>
+                    </div>
+                </div>
+                <div class="status-indicators">
+                    <div class="status-item">
+                        <div class="status-value">98.5%</div>
+                        <div class="status-label">設備運作率</div>
+                    </div>
+                    <div class="status-item warning">
+                        <div class="status-value">3</div>
+                        <div class="status-label">待處理事項</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-value">線上</div>
+                        <div class="status-label">系統狀態</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主要內容區域 -->
+        <div class="main-content">
+            <!-- 左側：3D虛擬人物面板 -->
+            <div class="panel avatar-panel">
+                <div class="panel-title">
+                    <span class="icon">👨‍💼</span>
+                    3D互動助理
+                </div>
+                
+                <div id="three-canvas-container"></div>
+                
+                <div class="speech-status" id="speechStatus">
+                    準備就緒，請點擊模型或在右側提問
+                </div>
+                
+                <div class="voice-controls">
+                    <button class="voice-btn" id="btnResetView">🔄 重置視角</button>
+                    <button class="voice-btn" id="btnFocusModel">🎯 聚焦模型</button>
+                    <button class="voice-btn" id="btnChangeBg">🎨 切換背景</button>
+                    <button class="voice-btn" id="btnScreenshot">📸 截圖</button>
+                </div>
+            </div>
+
+            <!-- 中間：AI對話介面 -->
+            <div class="panel">
+                <div class="panel-title">
+                    <span class="icon">🤖</span>
+                    智能對話助手
+                </div>
+                
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message ai">
+                            <div class="message-bubble">
+                                您好！我是AI智慧廠長，現在以3D數位分身與您互動。我可以協助您分析生產數據、優化製程效率、預測設備維護需求。請問今天需要什麼協助？
+                            </div>
+                        </div>
+                    </div>
+                    <div class="typing-indicator" id="typingIndicator">AI廠長正在思考中...</div>
+                    <div class="chat-input-container">
+                        <input type="text" class="chat-input" id="chatInput" placeholder="輸入您的問題..." onkeypress="handleKeyPress(event)">
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <button class="action-btn" onclick="sendQuickMessage('生產效率分析')">
+                        📊 生產效率分析
+                    </button>
+                    <button class="action-btn" onclick="sendQuickMessage('設備預測維護')">
+                        🔧 設備預測維護
+                    </button>
+                    <button class="action-btn" onclick="sendQuickMessage('品質管控建議')">
+                        ✅ 品質管控建議
+                    </button>
+                    <button class="action-btn" onclick="sendQuickMessage('成本優化方案')">
+                        💰 成本優化方案
+                    </button>
+                </div>
+            </div>
+
+            <!-- 右側：即時監控面板 -->
+            <div class="panel">
+                <div class="panel-title">
+                    <span class="icon">📈</span>
+                    即時生產監控
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-value" id="productionRate">87.2%</div>
+                        <div class="metric-label">當日產能達成率</div>
+                    </div>
+                    <div class="metric-card blue">
+                        <div class="metric-value" id="qualityRate">99.1%</div>
+                        <div class="metric-label">產品良率</div>
+                    </div>
+                    <div class="metric-card green">
+                        <div class="metric-value" id="efficiency">94.8%</div>
+                        <div class="metric-label">整體設備效率</div>
+                    </div>
+                    <div class="metric-card orange">
+                        <div class="metric-value" id="energyUsage">76.3%</div>
+                        <div class="metric-label">能源使用效率</div>
+                    </div>
+                </div>
+
+                <div class="suggestions">
+                    <h4>🎯 AI智能建議</h4>
+                    <div class="suggestion-item" onclick="sendQuickMessage('產線2號機器需要保養')">
+                        產線2號設備建議於明日進行預防性維護
+                    </div>
+                    <div class="suggestion-item" onclick="sendQuickMessage('調整B產線參數')">
+                        B產線可調整溫度參數提升3.2%效率
+                    </div>
+                    <div class="suggestion-item" onclick="sendQuickMessage('原料庫存優化')">
+                        原料A庫存將於3天後不足，建議提前訂購
+                    </div>
+                    <div class="suggestion-item" onclick="sendQuickMessage('品質檢測優化')">
+                        導入AI視覺檢測可提升20%檢測精度
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 頁尾 -->
+        <div class="footer">
+            <p>📍 2025大阪關西製造週 | 5G Taiwan館 | 財團法人資訊工業策進會 (III)</p>
+            <p>Powered by Taiwan AI Technology</p>
+        </div>
+    </div>
+
+    <script>
+        // --- CHATBOT SCRIPT ---
+        const aiResponses = {
+            "生產效率分析": "根據目前數據分析，您的生產線整體效率為94.8%。建議重點關注：產線B的瓶頸工序可透過參數調整提升3.2%效率；機台2號的週期時間略長，建議檢查刀具磨損狀況；建議導入預測性維護系統，可減少15%非計劃停機時間。",
+            "設備預測維護": "智能維護分析結果：產線2號設備軸承溫度異常，建議72小時內進行檢修；主要電機運轉電流增加8%，建議兩週內保養；冷卻系統效率下降5%，建議清潔散熱器。預計可避免2到3天的非計劃停機。",
+            "品質管控建議": "品質提升建議方案：當前良率99.1%，已達優秀水準。建議導入AI視覺檢測系統，可提升檢測精度20%；加強SPC統計製程管制，設定更精準的管制界限；針對缺陷模式建立預警機制。",
+            "成本優化方案": "成本優化分析：能源成本方面，透過負載平衡可節省12%電費；原料成本方面，優化採購時機可降低8%成本；人力成本方面，自動化改善可減少15%人力需求。預估年度可節省成本約500萬元。",
+            "產線2號機器需要保養": "產線2號設備詳細分析：軸承溫度當前68度C，標準範圍60度C以下；振動值0.85毫米每秒，建議值0.6毫米每秒以下。建議保養項目：更換軸承、潤滑系統檢查、皮帶張力調整。預估保養時間4小時。",
+            "調整B產線參數": "B產線參數優化建議：加熱溫度由185度C調整至190度C；週期時間可縮短15秒；冷卻時間優化至45秒。預期效果：產能提升3.2%，品質維持穩定。",
+            "原料庫存優化": "庫存管理建議：原料A當前庫存120公斤，日消耗40公斤。預警：3天後庫存不足。建議訂購時機：明天下單。智能建議：建立自動補貨機制，避免缺料風險。",
+            "品質檢測優化": "AI視覺檢測系統效益：檢測精度提升20%；檢測速度提升300%；缺陷識別可檢測10種以上缺陷類型；投資回收期預估8個月。建議優先導入關鍵工序。",
+            "關於我": "您好，我是您的3D數位分身助理，由資訊工業策進會的AI技術驅動。我可以載入並展示複雜的3D模型，並透過自然語言與您互動，協助您處理各項工廠管理任務。"
+        };
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (message) {
+                addMessage(message, 'user');
+                input.value = '';
+                showTypingIndicator();
+                setTimeout(() => {
+                    hideTypingIndicator();
+                    const response = getAIResponse(message);
+                    addMessage(response, 'ai');
+                }, 1500);
+            }
+        }
+
+        function sendQuickMessage(message) {
+            addMessage(message, 'user');
+            showTypingIndicator();
+            setTimeout(() => {
+                hideTypingIndicator();
+                const response = getAIResponse(message);
+                addMessage(response, 'ai');
+            }, 1500);
+        }
+
+        function addMessage(text, sender) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            const bubbleDiv = document.createElement('div');
+            bubbleDiv.className = 'message-bubble';
+            bubbleDiv.textContent = text;
+            messageDiv.appendChild(bubbleDiv);
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function getAIResponse(message) {
+            return aiResponses[message] || "感謝您的提問！作為AI智慧廠長，我正在分析相關數據。這個問題涉及多個製程參數的優化，建議我們進一步討論具體的實施方案。您還有其他想了解的製造流程問題嗎？";
+        }
+
+        function showTypingIndicator() {
+            document.getElementById('typingIndicator').classList.add('show');
+        }
+
+        function hideTypingIndicator() {
+            document.getElementById('typingIndicator').classList.remove('show');
+        }
+
+        function updateMetrics() {
+            const metrics = {
+                productionRate: document.getElementById('productionRate'),
+                qualityRate: document.getElementById('qualityRate'),
+                efficiency: document.getElementById('efficiency'),
+                energyUsage: document.getElementById('energyUsage')
+            };
+            setInterval(() => {
+                metrics.productionRate.textContent = (87.2 + (Math.random() - 0.5) * 2).toFixed(1) + '%';
+                metrics.qualityRate.textContent = (99.1 + (Math.random() - 0.5) * 0.2).toFixed(1) + '%';
+                metrics.efficiency.textContent = (94.8 + (Math.random() - 0.5) * 1).toFixed(1) + '%';
+                metrics.energyUsage.textContent = (76.3 + (Math.random() - 0.5) * 3).toFixed(1) + '%';
+            }, 5000);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            updateMetrics();
+        });
+    </script>
+
+    <script type="module">
+        // --- 3D AVATAR SCRIPT ---
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+        import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+        import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+        const MODEL_URL = "/assets/3d-stand.glb";
+        
+        const container = document.getElementById('three-canvas-container');
+        let model = null;
+
+        // --- Renderer ---
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.shadowMap.enabled = true;
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+
+        // --- Scene & Camera ---
+        const scene = new THREE.Scene();
+        
+        // 動態背景系統
+        const backgrounds = [
+            new THREE.Color(0x1a1a2e), // 深色背景
+            new THREE.Color(0x2c3e50), // 藍灰色
+            new THREE.Color(0x34495e), // 石墨色
+        ];
+        let currentBgIndex = 0;
+        scene.background = backgrounds[currentBgIndex];
+
+        const camera = new THREE.PerspectiveCamera(50, container.clientWidth / container.clientHeight, 0.1, 100);
+        camera.position.set(1.8, 1.6, 2.4);
+
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.target.set(0, 1.2, 0);
+
+        // --- 進階燈光系統 ---
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.1).texture;
+
+        // 主要環境光 - 提供基礎照明
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+        scene.add(ambientLight);
+
+        // 主要方向光 - 模擬日光
+        const mainLight = new THREE.DirectionalLight(0xffffff, 2.0);
+        mainLight.position.set(5, 8, 5);
+        mainLight.castShadow = true;
+        mainLight.shadow.camera.near = 1;
+        mainLight.shadow.camera.far = 30;
+        mainLight.shadow.camera.left = mainLight.shadow.camera.bottom = -10;
+        mainLight.shadow.camera.right = mainLight.shadow.camera.top = 10;
+        mainLight.shadow.mapSize.setScalar(2048);
+        mainLight.shadow.bias = -0.0001;
+        scene.add(mainLight);
+
+        // 填充光 - 減少陰影對比度
+        const fillLight = new THREE.DirectionalLight(0x87ceeb, 0.4);
+        fillLight.position.set(-3, 3, -3);
+        scene.add(fillLight);
+
+        // 輪廓光 - 增強模型邊緣
+        const rimLight = new THREE.DirectionalLight(0xffd700, 0.8);
+        rimLight.position.set(-5, 5, -5);
+        scene.add(rimLight);
+
+        // 點光源 - 增加動態感
+        const accentLight1 = new THREE.PointLight(0x667eea, 0.6, 12);
+        accentLight1.position.set(3, 3, 3);
+        scene.add(accentLight1);
+
+        const accentLight2 = new THREE.PointLight(0xe74c3c, 0.4, 10);
+        accentLight2.position.set(-2, 2, 4);
+        scene.add(accentLight2);
+
+        // 聚光燈 - 重點照明
+        const spotLight = new THREE.SpotLight(0xffffff, 1.5, 30, Math.PI / 6, 0.3, 2);
+        spotLight.position.set(0, 10, 0);
+        spotLight.target.position.set(0, 0, 0);
+        scene.add(spotLight);
+        scene.add(spotLight.target);
+
+        // --- Ground shadow receiver ---
+        const ground = new THREE.Mesh(
+          new THREE.PlaneGeometry(20, 20),
+          new THREE.ShadowMaterial({ opacity: 0.25 })
+        );
+        ground.rotation.x = -Math.PI / 2;
+        ground.position.y = 0;
+        ground.receiveShadow = true;
+        scene.add(ground);
+
+        // --- Resize ---
+        function onResize() {
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+            renderer.setSize(w, h);
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+        }
+        window.addEventListener('resize', onResize);
+        onResize(); // Initial call
+
+        // --- Load GLB model ---
+        async function loadGLB() {
+            const loader = new GLTFLoader();
+            const draco = new DRACOLoader();
+            draco.setDecoderPath('three/addons/libs/draco/');
+            loader.setDRACOLoader(draco);
+
+            return new Promise((resolve, reject) => {
+                loader.load(MODEL_URL, (gltf) => {
+                    model = gltf.scene;
+                    setupModel(model);
+                    scene.add(model);
+                    resolve(model);
+                }, undefined, (err) => reject(err));
+            });
+        }
+
+        function setupModel(modelObj) {
+            modelObj.traverse((obj) => {
+                if (obj.isMesh) {
+                    obj.castShadow = true; 
+                    obj.receiveShadow = true;
+                    
+                    // 增強材質設定
+                    if (obj.material) {
+                        if (obj.material.isMeshStandardMaterial) {
+                            obj.material.needsUpdate = true;
+                            // 增加金屬感和減少粗糙度
+                            obj.material.metalness = Math.min(obj.material.metalness + 0.15, 1);
+                            obj.material.roughness = Math.max(obj.material.roughness - 0.1, 0);
+                            // 增強環境反射
+                            obj.material.envMapIntensity = 0.6;
+                        }
+                    }
+                }
+            });
+            const box = new THREE.Box3().setFromObject(modelObj);
+            const center = box.getCenter(new THREE.Vector3());
+            modelObj.position.sub(center);
+            const size = box.getSize(new THREE.Vector3()).length();
+            const scale = 2.5 / size;
+            modelObj.scale.setScalar(scale * 3.2); // 稍微放大
+        }
+
+        // --- Interaction ---
+        const raycaster = new THREE.Raycaster();
+        const ndc = new THREE.Vector2();
+
+        function onCanvasClick(event) {
+            if (!model) return;
+            const rect = renderer.domElement.getBoundingClientRect();
+            ndc.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+            ndc.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+            raycaster.setFromCamera(ndc, camera);
+            const hits = raycaster.intersectObjects(model.children, true);
+            if (hits.length > 0) {
+                sendQuickMessage('關於我');
+            }
+        }
+        renderer.domElement.addEventListener('click', onCanvasClick);
+
+        // --- Camera helpers ---
+        function focusModel() {
+            if (!model) return;
+            const box = new THREE.Box3().setFromObject(model);
+            const size = box.getSize(new THREE.Vector3());
+            const center = box.getCenter(new THREE.Vector3());
+            controls.target.copy(center);
+            const maxDim = Math.max(size.x, size.y, size.z);
+            const fov = camera.fov * (Math.PI / 180);
+            let dist = (maxDim/2) / Math.tan(fov/2);
+            dist *= 1.6;
+            const dir = new THREE.Vector3(1.2, 1.2, 1.8).normalize();
+            camera.position.copy(center.clone().add(dir.multiplyScalar(dist)));
+            camera.near = dist / 100;
+            camera.far = dist * 100;
+            camera.updateProjectionMatrix();
+        }
+
+        function resetView() {
+            camera.position.set(1.8, 1.6, 2.4);
+            controls.target.set(0, 1.2, 0);
+            controls.update();
+        }
+
+        document.getElementById('btnResetView').addEventListener('click', resetView);
+        document.getElementById('btnFocusModel').addEventListener('click', focusModel);
+        
+        // 背景切換功能
+        function switchBackground() {
+            currentBgIndex = (currentBgIndex + 1) % backgrounds.length;
+            scene.background = backgrounds[currentBgIndex];
+            const statusEl = document.getElementById('speechStatus');
+            statusEl.textContent = `背景已切換至樣式 ${currentBgIndex + 1}`;
+            setTimeout(() => {
+                statusEl.textContent = '準備就緒，請點擊模型或在右側提問';
+            }, 2000);
+        }
+        
+        // 截圖功能
+        function takeScreenshot() {
+            renderer.render(scene, camera);
+            const canvas = renderer.domElement;
+            const link = document.createElement('a');
+            link.download = `AI-Factory-Manager-3D-${Date.now()}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+            const statusEl = document.getElementById('speechStatus');
+            statusEl.textContent = '截圖已保存到下載資料夾';
+            setTimeout(() => {
+                statusEl.textContent = '準備就緒，請點擊模型或在右側提問';
+            }, 2000);
+        }
+        
+        document.getElementById('btnChangeBg').addEventListener('click', switchBackground);
+        document.getElementById('btnScreenshot').addEventListener('click', takeScreenshot);
+        
+        // --- Main ---
+        loadGLB().then(() => {
+            focusModel();
+        }).catch((err) => {
+            console.error("3D Model loading failed:", err);
+            const container = document.getElementById('three-canvas-container');
+            container.innerHTML = '<div style="color:red; text-align:center; padding: 20px;">3D模型載入失敗，請檢查主控台(F12)錯誤。</div>';
+        });
+
+        // --- 動態燈光動畫 ---
+        function animateLights() {
+            const time = Date.now() * 0.001;
+            
+            // 點光源動畫
+            accentLight1.position.x = Math.sin(time) * 2;
+            accentLight1.position.z = Math.cos(time) * 2;
+            
+            accentLight2.position.x = Math.cos(time * 0.7) * 1.5;
+            accentLight2.position.z = Math.sin(time * 0.7) * 1.5;
+            
+            // 聚光燈輕微搖擺
+            if (model) {
+                spotLight.target.position.copy(model.position);
+                spotLight.target.position.x += Math.sin(time * 0.5) * 0.1;
+                spotLight.target.position.z += Math.cos(time * 0.5) * 0.1;
+            }
+        }
+        
+        // --- Loop ---
+        renderer.setAnimationLoop(() => {
+            animateLights();
+            controls.update();
+            renderer.render(scene, camera);
+        });
+    </script>
+</body>
+</html>
