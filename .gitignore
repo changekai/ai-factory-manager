@@ -1,0 +1,13 @@
+# Dependencies
+/node_modules
+
+# VS Code
+.vscode/
+
+# Claude
+.claude/
+
+#-*- mode: gitignore; -*-
+*.swp
+*~
+.DS_Store

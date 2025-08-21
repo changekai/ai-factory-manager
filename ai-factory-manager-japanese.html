@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIスマート工場長 - デジタル製造管理システム</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Hiragino Sans', 'Yu Gothic', 'Meiryo', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .avatar {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .title-section h1 {
+            color: #2c3e50;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .title-section p {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+
+        .status-indicators {
+            display: flex;
+            gap: 15px;
+        }
+
+        .status-item {
+            text-align: center;
+            padding: 10px;
+            background: rgba(46, 204, 113, 0.1);
+            border-radius: 10px;
+            border: 2px solid #2ecc71;
+        }
+
+        .status-item.warning {
+            background: rgba(241, 196, 15, 0.1);
+            border-color: #f1c40f;
+        }
+
+        .status-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2ecc71;
+        }
+
+        .status-item.warning .status-value {
+            color: #f39c12;
+        }
+
+        .status-label {
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            flex: 1;
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .panel-title {
+            font-size: 20px;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chat-container {
+            height: 400px;
+            border: 2px solid #ecf0f1;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            max-width: 80%;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            margin-left: auto;
+        }
+
+        .message-bubble {
+            padding: 12px 18px;
+            border-radius: 18px;
+            word-wrap: break-word;
+        }
+
+        .message.ai .message-bubble {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .message.user .message-bubble {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .chat-input-container {
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #ecf0f1;
+        }
+
+        .chat-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ecf0f1;
+            border-radius: 25px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .chat-input:focus {
+            border-color: #667eea;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .action-btn {
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: transform 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .metric-card.blue {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .metric-card.green {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .metric-card.orange {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .metric-value {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .suggestions {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .suggestions h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .suggestion-item {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-left: 4px solid #667eea;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .suggestion-item:hover {
+            background: #e3f2fd;
+            transform: translateX(5px);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 20px;
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 10px;
+            font-style: italic;
+            color: #7f8c8d;
+        }
+
+        .typing-indicator.show {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .status-indicators {
+                justify-content: center;
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .panel {
+            animation: fadeInUp 0.6s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ヘッダー部分 -->
+        <div class="header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="avatar">AI</div>
+                    <div class="title-section">
+                        <h1>AIスマート工場長システム</h1>
+                        <p>Manufacturing World Osaka 2025 | 台湾パビリオン</p>
+                    </div>
+                </div>
+                <div class="status-indicators">
+                    <div class="status-item">
+                        <div class="status-value">98.5%</div>
+                        <div class="status-label">設備稼働率</div>
+                    </div>
+                    <div class="status-item warning">
+                        <div class="status-value">3</div>
+                        <div class="status-label">要対応事項</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-value">オンライン</div>
+                        <div class="status-label">システム状態</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- メインコンテンツエリア -->
+        <div class="main-content">
+            <!-- 左側：AI対話インターフェース -->
+            <div class="panel">
+                <div class="panel-title">
+                    <span class="icon">🤖</span>
+                    AI対話アシスタント
+                </div>
+                
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message ai">
+                            <div class="message-bubble">
+                                こんにちは！私はAIスマート工場長です。製造業のデジタル変革ソリューションを専門としています。生産データの分析、プロセス効率の最適化、設備メンテナンスの予測支援が可能です。本日はどのようなご支援が必要でしょうか？
+                            </div>
+                        </div>
+                    </div>
+                    <div class="typing-indicator" id="typingIndicator">AI工場長が考えています...</div>
+                    <div class="chat-input-container">
+                        <input type="text" class="chat-input" id="chatInput" placeholder="ご質問をどうぞ..." onkeypress="handleKeyPress(event)">
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <button class="action-btn" onclick="sendQuickMessage('生産効率分析')">
+                        📊 生産効率分析
+                    </button>
+                    <button class="action-btn" onclick="sendQuickMessage('予知保全')">
+                        🔧 予知保全
+                    </button>
+                    <button class="action-btn" onclick="sendQuickMessage('品質管理提案')">
+                        ✅ 品質管理提案
+                    </button>
+                    <button class="action-btn" onclick="sendQuickMessage('コスト最適化')">
+                        💰 コスト最適化
+                    </button>
+                </div>
+            </div>
+
+            <!-- 右側：リアルタイム監視パネル -->
+            <div class="panel">
+                <div class="panel-title">
+                    <span class="icon">📈</span>
+                    リアルタイム生産監視
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-value" id="productionRate">87.2%</div>
+                        <div class="metric-label">本日生産能力達成率</div>
+                    </div>
+                    <div class="metric-card blue">
+                        <div class="metric-value" id="qualityRate">99.1%</div>
+                        <div class="metric-label">製品良品率</div>
+                    </div>
+                    <div class="metric-card green">
+                        <div class="metric-value" id="efficiency">94.8%</div>
+                        <div class="metric-label">総合設備効率</div>
+                    </div>
+                    <div class="metric-card orange">
+                        <div class="metric-value" id="energyUsage">76.3%</div>
+                        <div class="metric-label">エネルギー使用効率</div>
+                    </div>
+                </div>
+
+                <div class="suggestions">
+                    <h4>🎯 AI提案</h4>
+                    <div class="suggestion-item" onclick="sendQuickMessage('ライン2号機メンテナンス')">
+                        ライン2号設備は明日に予防保全を推奨
+                    </div>
+                    <div class="suggestion-item" onclick="sendQuickMessage('Bライン最適化')">
+                        Bライン温度パラメータ調整で3.2%効率向上
+                    </div>
+                    <div class="suggestion-item" onclick="sendQuickMessage('原材料在庫管理')">
+                        原材料A在庫は3日後不足、事前発注推奨
+                    </div>
+                    <div class="suggestion-item" onclick="sendQuickMessage('AI画像検査')">
+                        AI画像検査導入で20%検査精度向上可能
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- フッター -->
+        <div class="footer">
+            <p>📍 2025大阪関西製造週 | 5G台湾館 | 財団法人資訊工業策進会 (III)</p>
+            <p>Powered by Taiwan AI Technology</p>
+        </div>
+    </div>
+
+    <script>
+        // AI回答シミュレーション（日本語版）
+        const aiResponses = {
+            "生産効率分析": "現在のデータ分析結果では、生産ライン全体の効率は94.8%です。改善ポイント：\n1. ラインBのボトルネック工程はパラメータ調整により3.2%効率向上可能\n2. 機械2号の周期時間が長め、刃具摩耗状況確認推奨\n3. 予知保全システム導入で15%の計画外停止時間削減可能",
+            
+            "予知保全": "スマート保全分析結果：\n🔧 ライン2号設備：軸受温度異常、72時間以内の点検推奨\n⚡ 主要モーター：運転電流8%増加、2週間以内の保全推奨\n🌡️ 冷却システム：効率5%低下、放熱器清掃推奨\n📊 2-3日の計画外停止を回避可能",
+            
+            "品質管理提案": "品質向上提案：\n✅ 現在の良品率99.1%、優秀レベルを達成\n🎯 AI画像検査システム導入で検査精度20%向上\n📋 SPC統計的工程管理強化、より精密な管理限界設定\n🔍 不良パターンに対する早期警告システム構築",
+            
+            "コスト最適化": "コスト最適化分析：\n💰 エネルギーコスト：負荷平準化により12%電力費削減\n📦 原材料コスト：調達タイミング最適化で8%コスト削減\n⏱️ 人件費：自動化改善で15%人員削減可能\n🚀 年間約500万円のコスト削減見込み",
+            
+            "ライン2号機メンテナンス": "ライン2号設備詳細分析：\n🔧 軸受温度：現在68°C、標準範囲60°C以下\n⚡ 振動値：0.85mm/s、推奨値0.6mm/s以下\n🛠️ 推奨保全項目：軸受交換、潤滑システム点検、ベルト張力調整\n⏰ 保全時間見積：4時間",
+            
+            "Bライン最適化": "Bライン最適化提案：\n🌡️ 加熱温度：185°Cから190°Cに調整\n⏱️ 周期時間：15秒短縮可能\n💨 冷却時間：45秒に最適化\n📈 期待効果：生産能力3.2%向上、品質安定維持",
+            
+            "原材料在庫管理": "在庫管理提案：\n📦 原材料A：現在在庫120kg、日消費量40kg\n⚠️ 警告：3日後在庫不足\n📅 推奨発注タイミング：明日発注\n💡 スマート提案：自動補充システム構築で欠品リスク回避",
+            
+            "AI画像検査": "AI画像検査システム効果：\n👁️ 検査精度：20%向上\n⚡ 検査速度：300%向上\n🎯 不良識別：10種類以上の不良タイプ検出可能\n💰 投資回収期間：約8ヶ月\n🚀 重要工程への優先導入推奨"
+        };
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (message) {
+                addMessage(message, 'user');
+                input.value = '';
+                
+                showTypingIndicator();
+                
+                setTimeout(() => {
+                    hideTypingIndicator();
+                    const response = getAIResponse(message);
+                    addMessage(response, 'ai');
+                }, 1500);
+            }
+        }
+
+        function sendQuickMessage(message) {
+            addMessage(message, 'user');
+            
+            showTypingIndicator();
+            
+            setTimeout(() => {
+                hideTypingIndicator();
+                const response = getAIResponse(message);
+                addMessage(response, 'ai');
+            }, 1500);
+        }
+
+        function addMessage(text, sender) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            
+            const bubbleDiv = document.createElement('div');
+            bubbleDiv.className = 'message-bubble';
+            bubbleDiv.textContent = text;
+            
+            messageDiv.appendChild(bubbleDiv);
+            messagesContainer.appendChild(messageDiv);
+            
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function getAIResponse(message) {
+            return aiResponses[message] || 
+                   "ご質問ありがとうございます！AIスマート工場長として、関連データを分析中です。この問題は複数の製造パラメータの最適化に関わるため、具体的な実装方案について詳しく検討いたします。他にも製造プロセスについてご質問はございますか？";
+        }
+
+        function showTypingIndicator() {
+            document.getElementById('typingIndicator').classList.add('show');
+        }
+
+        function hideTypingIndicator() {
+            document.getElementById('typingIndicator').classList.remove('show');
+        }
+
+        // リアルタイムデータ更新シミュレーション
+        function updateMetrics() {
+            const metrics = {
+                productionRate: document.getElementById('productionRate'),
+                qualityRate: document.getElementById('qualityRate'),
+                efficiency: document.getElementById('efficiency'),
+                energyUsage: document.getElementById('energyUsage')
+            };
+
+            setInterval(() => {
+                const productionBase = 87.2;
+                const qualityBase = 99.1;
+                const efficiencyBase = 94.8;
+                const energyBase = 76.3;
+
+                metrics.productionRate.textContent = (productionBase + (Math.random() - 0.5) * 2).toFixed(1) + '%';
+                metrics.qualityRate.textContent = (qualityBase + (Math.random() - 0.5) * 0.2).toFixed(1) + '%';
+                metrics.efficiency.textContent = (efficiencyBase + (Math.random() - 0.5) * 1).toFixed(1) + '%';
+                metrics.energyUsage.textContent = (energyBase + (Math.random() - 0.5) * 3).toFixed(1) + '%';
+            }, 5000);
+        }
+
+        // 初期化
+        document.addEventListener('DOMContentLoaded', function() {
+            updateMetrics();
+        });
+    </script>
+</body>
+</html>
